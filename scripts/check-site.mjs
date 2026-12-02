@@ -274,10 +274,16 @@ const google = [
     if (!sab || sab.opens !== u.sab[0] || sab.closes !== u.sab[1]) errors.push(`contato.html JSON-LD ${u.nome}: Saturday deve ser ${u.sab.join('-')}`);
     if (dia('Sunday')) errors.push(`contato.html JSON-LD ${u.nome}: domingo é fechado (não declarar Sunday)`);
   });
+  // Resumo geral: 4,8 e "mais de 760" (767 em dez/2026), com o mesmo texto em todos os lugares
+  const resumoDesc = '4,8 de 5 no Google, com mais de 760 avaliações nas 4 unidades da Point Dog em Belo Horizonte. Veja e avalie cada unidade.';
+  if (!av.includes(`<meta name="description" content="${resumoDesc}">`)) errors.push('avaliacoes.html: meta description deve ser o resumo "4,8 ... mais de 760"');
+  if (!av.includes(`<meta property="og:description" content="${resumoDesc}">`)) errors.push('avaliacoes.html: og:description deve ser o resumo "4,8 ... mais de 760"');
+  if (!av.includes('4,8 de 5 no Google · mais de 760 avaliações nas 4 unidades</span>')) errors.push('avaliacoes.html: topo deve dizer "4,8 de 5 no Google · mais de 760 avaliações nas 4 unidades"');
+  if (!idx.includes('<h2>4,8 no Google · mais de 760 avaliações</h2>')) errors.push('index.html: h2 das avaliações deve ser "4,8 no Google · mais de 760 avaliações"');
   for (const page of pages) {
     const html = readFileSync(join(root, page), 'utf8');
     if (/\b532\b/.test(html)) errors.push(`${page}: "532" é número antigo de avaliações`);
-    if (/4\.8/.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) errors.push(`${page}: use "4,8" (pt-BR), não "4.8"`);
+    if (/4\.8/.test(html)) errors.push(`${page}: use "4,8" (pt-BR), não "4.8"`);
     if (/Fecha às/.test(html)) errors.push(`${page}: "Fecha às" foi trocado pelo horário completo de cada unidade`);
   }
 }

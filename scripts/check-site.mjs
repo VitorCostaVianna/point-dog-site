@@ -301,6 +301,15 @@ for (const page of ['index.html', 'avaliacoes.html']) {
   depos.forEach((d, i) => { if (!/<p class="depo-fonte">Unidade (Horto|Pitangui|São Roque|Formosa) · Google<\/p>/.test(d.slice(0, d.indexOf('</div>')))) errors.push(`${page}: depoimento ${i + 1} sem "Unidade X · Google"`); });
 }
 
+// Favicon quadrado (o Google ignora ícone não quadrado): /favicon.ico 48x48, PNG 192 e apple-touch 180 em todas as páginas (spec favicon.md)
+for (const f of ['favicon.ico', 'assets/icons/icon-192.png', 'assets/icons/apple-touch-icon.png']) if (!existsSync(join(root, f))) errors.push(`ícone ausente: ${f}`);
+for (const page of pages) {
+  const html = readFileSync(join(root, page), 'utf8');
+  for (const tag of ['<link rel="icon" href="/favicon.ico" sizes="48x48">', '<link rel="icon" type="image/png" href="/assets/icons/icon-192.png" sizes="192x192">', '<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">'])
+    if (!html.includes(tag)) errors.push(`${page}: falta ${tag}`);
+  if (/rel="(icon|apple-touch-icon)"[^>]*logo-pointdog/.test(html)) errors.push(`${page}: ícone não pode ser a logo larga (não é quadrada)`);
+}
+
 // JSON-LD da Home: sameAs com as 4 redes do rodapé
 for (const url of ['https://www.instagram.com/pointdogpet/', 'https://www.facebook.com/pointdogpet', 'https://www.tiktok.com/@pointdogpet', 'https://linktr.ee/pointdogpetshop']) {
   const org = ldNos(ldTodos['index.html']).find(n => n['@id'] === 'https://www.pointdog.com.br/#org');

@@ -28,5 +28,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "point-dog-site.vercel.app"
+        }
+      ],
+      "destination": "https://www.pointdog.com.br/:path*",
+      "permanent": true
+    }
   ]
 }

@@ -288,6 +288,17 @@ const google = [
   }
 }
 
+// Depoimentos: só avaliações reais 5 estrelas do Google, com unidade (spec depoimentos-reais.md)
+for (const page of ['index.html', 'avaliacoes.html']) {
+  const html = readFileSync(join(root, page), 'utf8');
+  for (const falso of ['Ricardo Mendes', 'Fernanda Costa', 'Carlos Eduardo', 'Cliente Point Dog', 'Dra. Juliana', 'Atendimento impecável! Meu cachorro é super medroso', 'Melhor pet shop do bairro. Preço justo, entrega grátis'])
+    if (html.includes(falso)) errors.push(`${page}: depoimento de exemplo ("${falso}") não é avaliação real`);
+  const depos = html.split('<span aria-hidden="true">★★★★★</span>').slice(1);
+  const esperado = page === 'index.html' ? 4 : 6;
+  if (depos.length !== esperado) errors.push(`${page}: esperados ${esperado} depoimentos reais, achei ${depos.length}`);
+  depos.forEach((d, i) => { if (!/<p class="depo-fonte">Unidade (Horto|Pitangui|São Roque|Formosa) · Google<\/p>/.test(d.slice(0, d.indexOf('</div>')))) errors.push(`${page}: depoimento ${i + 1} sem "Unidade X · Google"`); });
+}
+
 // JSON-LD da Home: sameAs com as 4 redes do rodapé
 for (const url of ['https://www.instagram.com/pointdogpet/', 'https://www.facebook.com/pointdogpet', 'https://www.tiktok.com/@pointdogpet', 'https://linktr.ee/pointdogpetshop']) {
   const org = ldNos(ldTodos['index.html']).find(n => n['@id'] === 'https://www.pointdog.com.br/#org');

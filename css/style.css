@@ -556,3 +556,5 @@ em { font-style: normal; }
 .grid-avaliacoes > .card { display: flex; flex-direction: column; }
 .grid-avaliacoes .avaliacao-links { margin-top: auto; padding-top: 8px; }
 .scrub-copy h1 .h1-sub { display: block; margin-top: 4px; font-family: var(--font-body, inherit); font-size: 0.8rem; font-weight: 500; line-height: 1.3; letter-spacing: 0.02em; color: var(--text-muted); max-width: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.depo-fonte { margin-top: 4px; color: var(--text-muted); font-size: 0.85rem; }

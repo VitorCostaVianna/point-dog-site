@@ -4,6 +4,8 @@ Site estático (HTML/CSS/JS puro, sem build) de um pet shop de Belo Horizonte, n
 Produção: Vercel (`point-dog-site`), domínio final `https://www.pointdog.com.br/` (ainda não apontado).
 Repositório: `VitorCostaVianna/point-dog-site`. A `main` é protegida: só entra via PR com a CI `validate` verde.
 
+**Ao começar, leia também `docs/estado-atual.md`** (o que está no ar, decisões do dono, pendências e armadilhas). Atualize esse arquivo no mesmo PR que mudar algum desses pontos.
+
 ## Comandos
 - Validar (igual à CI): `npx --yes htmlhint@1.1.4 "*.html"` e `node scripts/check-site.mjs`
 - Servir local: `npx --yes http-server -p 8124 -c-1 .`

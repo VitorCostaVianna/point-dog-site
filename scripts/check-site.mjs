@@ -86,7 +86,7 @@ for (const id of idsUnidades) {
   const n = idsContato.filter(x => x === id).length;
   if (n !== 1) errors.push(`contato.html: id="${id}" deveria aparecer 1 vez, aparece ${n}`);
 }
-const mapas = (contato.match(/<a [^>]*href="https:\/\/www\.google\.com\/maps\/search\/[^"]+" target="_blank" rel="noopener">Ver no Mapa<\/a>/g) || []).length;
+const mapas = (contato.match(/<a [^>]*href="https:\/\/www\.google\.com\/maps\/search\/[^"]+" target="_blank" rel="noopener"[^>]*>Ver no Mapa<\/a>/g) || []).length;
 if (mapas !== idsUnidades.length) errors.push(`contato.html: esperados ${idsUnidades.length} botões "Ver no Mapa" (com target e rel), encontrados ${mapas}`);
 for (const page of pages) {
   const html = readFileSync(join(root, page), 'utf8');
@@ -202,10 +202,10 @@ for (const page of pages) {
 }
 // Cards de unidade da Home: parse por card (do marcador até o próximo card ou o fim da seção), valores exatos
 const unEsperadas = [
-  { id: 'horto', nome: 'Unidade Horto', end: 'R. Dona Nancy de Vasconcelos Gomes, 336 - Horto, Belo Horizonte - MG', fecha: '18:00', etiqueta: true },
-  { id: 'pitangui', nome: 'Unidade Pitangui', end: 'R. Pitangui, 3003 - Sagrada Família, BH', fecha: '19:00' },
-  { id: 'sao-roque', nome: 'Unidade São Roque', end: 'R. São Roque, 1231-A - Sagrada Família, BH', fecha: '19:00' },
-  { id: 'formosa', nome: 'Unidade Formosa', end: 'R. Formosa, 113A - Santa Tereza, BH', fecha: '18:00' },
+  { id: 'horto', nome: 'Unidade Horto', end: 'R. Dona Nancy de Vasconcelos Gomes, 336 - Horto, Belo Horizonte - MG', horario: 'Seg a sex, 8h às 18h · Sáb, 8h às 13h', etiqueta: true },
+  { id: 'pitangui', nome: 'Unidade Pitangui', end: 'R. Pitangui, 3003 - Sagrada Família, BH', horario: 'Seg a sex, 8h às 19h · Sáb, 8h às 14h' },
+  { id: 'sao-roque', nome: 'Unidade São Roque', end: 'R. São Roque, 1231-A - Sagrada Família, BH', horario: 'Seg a sex, 8h30 às 19h · Sáb, 8h30 às 14h' },
+  { id: 'formosa', nome: 'Unidade Formosa', end: 'R. Formosa, 113A - Santa Tereza, BH', horario: 'Seg a sex, 8h às 18h · Sáb, 8h às 12h' },
 ];
 {
   const ini = idx.indexOf('class="grid-unidades"');
@@ -218,7 +218,7 @@ const unEsperadas = [
     const ps = [...c.matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map(m => m[1].trim());
     if ((txt('h3') || '').trim() !== u.nome) errors.push(`index.html: card ${u.id}: nome esperado "${u.nome}"`);
     if (ps[0] !== u.end) errors.push(`index.html: card ${u.id}: endereço esperado "${u.end}", achei "${ps[0]}"`);
-    if (ps[1] !== `Fecha às ${u.fecha}`) errors.push(`index.html: card ${u.id}: esperado "Fecha às ${u.fecha}", achei "${ps[1]}"`);
+    if (ps[1] !== u.horario) errors.push(`index.html: card ${u.id}: horário esperado "${u.horario}" (Perfil da Empresa no Google), achei "${ps[1]}"`);
     if (!new RegExp(`class="card-link" href="contato[.]html#${u.id}"`).test(c)) errors.push(`index.html: card ${u.id}: link de ação deve apontar para contato.html#${u.id}`);
     if (/Unidade Completa/.test(c) !== !!u.etiqueta) errors.push(`index.html: card ${u.id}: etiqueta "Unidade Completa" ${u.etiqueta ? 'ausente' : 'não deveria estar aqui'} (só no Horto)`);
     const img = (c.match(/<img\s[^>]*class="unidade-foto"[^>]*>/) || [])[0];
@@ -232,6 +232,60 @@ const unEsperadas = [
       if (!src || !existsSync(join(root, src))) errors.push(`index.html: card ${u.id}: foto src inexistente (${src})`);
     }
   });
+}
+
+// Avaliações e horários por unidade, conforme o Perfil da Empresa no Google (spec avaliacoes-horarios-google.md)
+const google = [
+  { id: 'horto', nome: 'Horto', nota: '4,8', n: '567', rev: 'https://g.page/r/Cc3KYBn0K1L6EBM/review', pid: 'ChIJMTdioSSapgARzcpgGfQrUvo', sem: ['08:00', '18:00'], sab: ['08:00', '13:00'], txt: 'Seg a sex, 8h às 18h<br>Sáb, 8h às 13h<br>Domingo fechado' },
+  { id: 'pitangui', nome: 'Pitangui', nota: '4,7', n: '100', rev: 'https://g.page/r/CbvIVyhblIaCEBM/review', pid: 'ChIJ3VB2WiOapgARu8hXKFuUhoI', sem: ['08:00', '19:00'], sab: ['08:00', '14:00'], txt: 'Seg a sex, 8h às 19h<br>Sáb, 8h às 14h<br>Domingo fechado' },
+  { id: 'sao-roque', nome: 'São Roque', nota: '5,0', n: '77', rev: 'https://g.page/r/CW9MeiDZQW_vEBM/review', pid: 'ChIJC8K5vziapgARb0x6INlBb-8', sem: ['08:30', '19:00'], sab: ['08:30', '14:00'], txt: 'Seg a sex, 8h30 às 19h<br>Sáb, 8h30 às 14h<br>Domingo fechado' },
+  { id: 'formosa', nome: 'Formosa', nota: '5,0', n: '23', rev: 'https://g.page/r/CaHtM2QM0WlPEBM/review', pid: 'ChIJMwgHWx6bpgARoe0zZAzRaU8', sem: ['08:00', '18:00'], sab: ['08:00', '12:00'], txt: 'Seg a sex, 8h às 18h<br>Sáb, 8h às 12h<br>Domingo fechado' },
+];
+{
+  const av = readFileSync(join(root, 'avaliacoes.html'), 'utf8');
+  const ini = av.indexOf('Avaliações de cada unidade');
+  const cards = ini < 0 ? [] : av.slice(ini, av.indexOf('</section>', ini)).split(/<div class="card reveal">/).slice(1);
+  if (cards.length !== google.length) errors.push(`avaliacoes.html: esperados ${google.length} cards por unidade, achei ${cards.length}`);
+  const mapsUrl = pid => `https://www.google.com/maps/search/?api=1&amp;query=Point+Dog+Pet+Shop&amp;query_place_id=${pid}`;
+  google.forEach((u, i) => {
+    const c = cards[i] || '';
+    if (!c.includes(`Unidade ${u.nome}</span>`)) errors.push(`avaliacoes.html: card ${i + 1} deveria ser da Unidade ${u.nome}`);
+    if (!c.includes(`<p class="nota-unidade"><strong>${u.nota}</strong> de 5 · ${u.n} avaliações</p>`)) errors.push(`avaliacoes.html: ${u.nome}: nota/total devem ser ${u.nota} e ${u.n}`);
+    for (const [href, nomeAcess] of [[mapsUrl(u.pid), `Ver avaliações no Google: Unidade ${u.nome}`], [u.rev, `Avaliar esta unidade: ${u.nome}`]]) {
+      const pos = c.indexOf(`href="${href}"`);
+      const a = pos < 0 ? '' : c.slice(c.lastIndexOf('<a ', pos), c.indexOf('>', pos) + 1);
+      if (!a) { errors.push(`avaliacoes.html: ${u.nome}: falta link ${href}`); continue; }
+      if (!/target="_blank"/.test(a) || !/rel="noopener"/.test(a)) errors.push(`avaliacoes.html: ${u.nome}: link ${href} sem target="_blank" rel="noopener"`);
+      if (!a.includes(`aria-label="${nomeAcess}"`)) errors.push(`avaliacoes.html: ${u.nome}: link ${href} deve ter aria-label="${nomeAcess}"`);
+    }
+    const k = contato.indexOf(`id="${u.id}"`);
+    const prox = google.map(g => contato.indexOf(`id="${g.id}"`)).filter(x => x > k);
+    const cc = k < 0 ? '' : contato.slice(k, prox.length ? Math.min(...prox) : contato.indexOf('</section>', k));
+    if (!cc.includes(`<p>${u.txt}</p>`)) errors.push(`contato.html: ${u.nome}: horário esperado "${u.txt}"`);
+    if (!cc.includes(`href="${mapsUrl(u.pid)}"`)) errors.push(`contato.html: ${u.nome}: "Ver no Mapa" deve usar o Place ID ${u.pid}`);
+    const ld = ldNos(ldTodos['contato.html']).find(n => n['@id'] === `https://www.pointdog.com.br/contato.html#${u.id}`);
+    const oh = (ld && ld.openingHoursSpecification) || [];
+    const dia = d => oh.find(o => [].concat(o.dayOfWeek).includes(d));
+    for (const d of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']) {
+      const o = dia(d);
+      if (!o || o.opens !== u.sem[0] || o.closes !== u.sem[1]) errors.push(`contato.html JSON-LD ${u.nome}: ${d} deve ser ${u.sem.join('-')}`);
+    }
+    const sab = dia('Saturday');
+    if (!sab || sab.opens !== u.sab[0] || sab.closes !== u.sab[1]) errors.push(`contato.html JSON-LD ${u.nome}: Saturday deve ser ${u.sab.join('-')}`);
+    if (dia('Sunday')) errors.push(`contato.html JSON-LD ${u.nome}: domingo é fechado (não declarar Sunday)`);
+  });
+  // Resumo geral: 4,8 e "mais de 760" (767 em dez/2026), com o mesmo texto em todos os lugares
+  const resumoDesc = '4,8 de 5 no Google, com mais de 760 avaliações nas 4 unidades da Point Dog em Belo Horizonte. Veja e avalie cada unidade.';
+  if (!av.includes(`<meta name="description" content="${resumoDesc}">`)) errors.push('avaliacoes.html: meta description deve ser o resumo "4,8 ... mais de 760"');
+  if (!av.includes(`<meta property="og:description" content="${resumoDesc}">`)) errors.push('avaliacoes.html: og:description deve ser o resumo "4,8 ... mais de 760"');
+  if (!av.includes('4,8 de 5 no Google · mais de 760 avaliações nas 4 unidades</span>')) errors.push('avaliacoes.html: topo deve dizer "4,8 de 5 no Google · mais de 760 avaliações nas 4 unidades"');
+  if (!idx.includes('<h2>4,8 no Google · mais de 760 avaliações</h2>')) errors.push('index.html: h2 das avaliações deve ser "4,8 no Google · mais de 760 avaliações"');
+  for (const page of pages) {
+    const html = readFileSync(join(root, page), 'utf8');
+    if (/\b532\b/.test(html)) errors.push(`${page}: "532" é número antigo de avaliações`);
+    if (/4\.8/.test(html)) errors.push(`${page}: use "4,8" (pt-BR), não "4.8"`);
+    if (/Fecha às/.test(html)) errors.push(`${page}: "Fecha às" foi trocado pelo horário completo de cada unidade`);
+  }
 }
 
 // JSON-LD da Home: sameAs com as 4 redes do rodapé

@@ -288,6 +288,8 @@ const google = [
   }
 }
 
+// h1 da Home com as palavras de busca, num subtítulo discreto dentro do h1 (spec hero-subtitulo-busca.md)
+if (!idx.includes('<span class="h1-sub">Pet shop, banho e tosa e veterinário em BH</span></h1>')) errors.push('index.html: h1 deve terminar com <span class="h1-sub">Pet shop, banho e tosa e veterinário em BH</span>');
 // Depoimentos: só avaliações reais 5 estrelas do Google, com unidade (spec depoimentos-reais.md)
 for (const page of ['index.html', 'avaliacoes.html']) {
   const html = readFileSync(join(root, page), 'utf8');

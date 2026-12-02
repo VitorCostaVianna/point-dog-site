@@ -288,6 +288,9 @@ const google = [
   }
 }
 
+// h1 da Home com as palavras de busca, num subtítulo discreto dentro do h1 (spec hero-subtitulo-busca.md)
+if (!idx.includes('<span class="h1-sub">Pet shop, banho e tosa e veterinário em BH</span></h1>')) errors.push('index.html: h1 deve terminar com <span class="h1-sub">Pet shop, banho e tosa e veterinário em BH</span>');
+
 // JSON-LD da Home: sameAs com as 4 redes do rodapé
 for (const url of ['https://www.instagram.com/pointdogpet/', 'https://www.facebook.com/pointdogpet', 'https://www.tiktok.com/@pointdogpet', 'https://linktr.ee/pointdogpetshop']) {
   const org = ldNos(ldTodos['index.html']).find(n => n['@id'] === 'https://www.pointdog.com.br/#org');

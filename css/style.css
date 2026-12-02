@@ -547,3 +547,10 @@ em { font-style: normal; }
 .footer-redes a:hover { border-color: var(--orange); }
 .footer-redes a:focus-visible { outline: 3px solid var(--orange-deep); outline-offset: 2px; }
 .footer-redes img { width: 24px; height: 24px; display: block; }
+
+/* ===== Avaliações por unidade ===== */
+.nota-unidade { margin: 10px 0 6px; color: var(--text); font-size: 0.95rem; }
+.nota-unidade strong { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; margin-right: 2px; }
+.avaliacao-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; }
+.avaliacao-links .card-link { margin-top: 0; min-height: 44px; }
+.nota-fonte { margin-top: 24px; color: var(--text-muted); font-size: 0.85rem; }
